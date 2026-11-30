@@ -1,0 +1,805 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Trivia: El Eclipse Solar</title>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/qrious/4.0.2/qrious.min.js"></script>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@500;700;800&display=swap');
+
+    :root {
+      --bg-deep: #070b19;
+      --bg-nebula: #131b3a;
+      --card-bg: rgba(19, 27, 58, 0.9);
+      --card-border: rgba(130, 160, 255, 0.28);
+      --sun-glow: #ffaa00;
+      --sun-core: #ffe600;
+      --accent-blue: #4cc9f0;
+      --text-main: #f8fafc;
+      --text-muted: #94a3b8;
+      --correct-bg: rgba(16, 185, 129, 0.22);
+      --correct-border: #10b981;
+      --wrong-bg: rgba(239, 68, 68, 0.22);
+      --wrong-border: #ef4444;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: 'Nunito', -apple-system, BlinkMacSystemFont, sans-serif;
+      background: radial-gradient(circle at top center, var(--bg-nebula) 0%, var(--bg-deep) 80%);
+      color: var(--text-main);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 18px;
+      overflow-x: hidden;
+      position: relative;
+    }
+
+    .stars {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 0;
+      background-image: 
+        radial-gradient(2px 2px at 20px 30px, #ffffff, rgba(0,0,0,0)),
+        radial-gradient(2px 2px at 40px 70px, rgba(255,255,255,0.8), rgba(0,0,0,0)),
+        radial-gradient(1.5px 1.5px at 90px 40px, #ffe600, rgba(0,0,0,0)),
+        radial-gradient(2px 2px at 160px 120px, #4cc9f0, rgba(0,0,0,0)),
+        radial-gradient(1.5px 1.5px at 230px 80px, #ffffff, rgba(0,0,0,0));
+      background-repeat: repeat;
+      background-size: 260px 260px;
+      opacity: 0.65;
+      animation: drift 60s linear infinite;
+    }
+
+    @keyframes drift {
+      from { background-position: 0 0; }
+      to { background-position: 260px 520px; }
+    }
+
+    .top-controls {
+      position: fixed;
+      top: 14px;
+      right: 14px;
+      z-index: 20;
+      display: flex;
+      gap: 8px;
+    }
+
+    .icon-btn {
+      background: rgba(19, 27, 58, 0.85);
+      border: 1px solid var(--card-border);
+      color: var(--text-main);
+      padding: 8px 12px;
+      border-radius: 12px;
+      cursor: pointer;
+      font-family: 'Nunito', sans-serif;
+      font-weight: 700;
+      font-size: 0.85rem;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      backdrop-filter: blur(8px);
+      transition: all 0.2s ease;
+    }
+
+    .icon-btn:hover {
+      border-color: var(--accent-blue);
+      transform: translateY(-1px);
+    }
+
+    .container {
+      position: relative;
+      z-index: 1;
+      width: 100%;
+      max-width: 650px;
+      background: var(--card-bg);
+      border: 1px solid var(--card-border);
+      border-radius: 26px;
+      padding: 28px 24px;
+      box-shadow: 0 24px 50px rgba(0, 0, 0, 0.65), 0 0 30px rgba(76, 201, 240, 0.12);
+      backdrop-filter: blur(12px);
+      margin-top: 24px;
+    }
+
+    .eclipse-art {
+      width: 84px;
+      height: 84px;
+      margin: 0 auto 14px;
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .sun-disc {
+      width: 66px;
+      height: 66px;
+      border-radius: 50%;
+      background: radial-gradient(circle, var(--sun-core) 30%, var(--sun-glow) 100%);
+      box-shadow: 0 0 28px var(--sun-glow), 0 0 55px rgba(255, 170, 0, 0.55);
+      animation: pulseSun 4s ease-in-out infinite;
+    }
+
+    .moon-disc {
+      position: absolute;
+      width: 62px;
+      height: 62px;
+      border-radius: 50%;
+      background: #090d20;
+      box-shadow: inset -4px -4px 10px rgba(255, 255, 255, 0.08);
+      transform: translate(11px, -3px);
+      transition: transform 0.6s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+
+    .container:hover .moon-disc {
+      transform: translate(3px, -1px);
+    }
+
+    @keyframes pulseSun {
+      0%, 100% { transform: scale(1); }
+      50% { transform: scale(1.06); }
+    }
+
+    h1, h2 {
+      font-family: 'Fredoka', sans-serif;
+      text-align: center;
+      letter-spacing: 0.4px;
+    }
+
+    .title {
+      font-size: 1.95rem;
+      background: linear-gradient(90deg, #ffe600, #ffaa00, #4cc9f0);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      margin-bottom: 8px;
+    }
+
+    .subtitle {
+      text-align: center;
+      color: var(--text-muted);
+      font-size: 1rem;
+      line-height: 1.45;
+      margin-bottom: 22px;
+    }
+
+    .btn-primary {
+      width: 100%;
+      padding: 15px 22px;
+      font-family: 'Fredoka', sans-serif;
+      font-size: 1.15rem;
+      font-weight: 600;
+      color: #070b19;
+      background: linear-gradient(135deg, #ffe600 0%, #ffaa00 100%);
+      border: none;
+      border-radius: 16px;
+      cursor: pointer;
+      box-shadow: 0 8px 22px rgba(255, 170, 0, 0.35);
+      transition: transform 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    .btn-primary:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 12px 26px rgba(255, 170, 0, 0.5);
+    }
+
+    .btn-secondary {
+      width: 100%;
+      padding: 12px 18px;
+      font-family: 'Nunito', sans-serif;
+      font-size: 0.95rem;
+      font-weight: 700;
+      color: var(--accent-blue);
+      background: rgba(76, 201, 240, 0.1);
+      border: 1.5px solid rgba(76, 201, 240, 0.35);
+      border-radius: 14px;
+      cursor: pointer;
+      margin-top: 12px;
+      transition: all 0.2s ease;
+    }
+
+    .btn-secondary:hover {
+      background: rgba(76, 201, 240, 0.2);
+      border-color: var(--accent-blue);
+    }
+
+    .qr-section {
+      margin-top: 20px;
+      padding: 18px;
+      background: rgba(10, 15, 36, 0.75);
+      border: 1px solid rgba(130, 160, 255, 0.25);
+      border-radius: 18px;
+      display: none;
+      flex-direction: column;
+      align-items: center;
+      gap: 12px;
+      animation: fadeIn 0.3s ease;
+    }
+
+    .qr-section.visible { display: flex; }
+
+    .qr-canvas-wrapper {
+      background: #ffffff;
+      padding: 12px;
+      border-radius: 16px;
+      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.4);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .qr-input-group {
+      width: 100%;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      text-align: left;
+    }
+
+    .qr-input-group label {
+      font-size: 0.82rem;
+      color: var(--text-muted);
+      font-weight: 700;
+    }
+
+    .qr-input {
+      width: 100%;
+      padding: 10px 12px;
+      border-radius: 10px;
+      border: 1px solid rgba(130, 160, 255, 0.3);
+      background: rgba(255, 255, 255, 0.06);
+      color: var(--text-main);
+      font-family: 'Nunito', sans-serif;
+      font-size: 0.88rem;
+    }
+
+    .qr-input:focus {
+      outline: none;
+      border-color: var(--accent-blue);
+    }
+
+    .qr-actions {
+      display: flex;
+      gap: 10px;
+      width: 100%;
+    }
+
+    .qr-actions button {
+      flex: 1;
+      padding: 10px;
+      border-radius: 12px;
+      border: 1px solid rgba(76, 201, 240, 0.4);
+      background: rgba(76, 201, 240, 0.15);
+      color: #fff;
+      font-weight: 700;
+      font-size: 0.85rem;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+
+    .qr-actions button:hover {
+      background: rgba(76, 201, 240, 0.3);
+    }
+
+    .quiz-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 12px;
+      font-size: 0.92rem;
+      font-weight: 700;
+      color: var(--accent-blue);
+    }
+
+    .progress-track {
+      width: 100%;
+      height: 10px;
+      background: rgba(255, 255, 255, 0.1);
+      border-radius: 999px;
+      overflow: hidden;
+      margin-bottom: 22px;
+    }
+
+    .progress-fill {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, var(--accent-blue), var(--sun-core));
+      border-radius: 999px;
+      transition: width 0.4s ease;
+    }
+
+    .question-text {
+      font-family: 'Fredoka', sans-serif;
+      font-size: 1.35rem;
+      line-height: 1.4;
+      margin-bottom: 20px;
+      color: #ffffff;
+      text-align: left;
+    }
+
+    .options-list {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .option-btn {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      width: 100%;
+      text-align: left;
+      padding: 15px 16px;
+      background: rgba(255, 255, 255, 0.05);
+      border: 2px solid rgba(130, 160, 255, 0.25);
+      border-radius: 16px;
+      color: var(--text-main);
+      font-family: 'Nunito', sans-serif;
+      font-size: 1.02rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .option-btn:hover:not(:disabled) {
+      background: rgba(76, 201, 240, 0.12);
+      border-color: var(--accent-blue);
+      transform: translateX(4px);
+    }
+
+    .option-letter {
+      flex-shrink: 0;
+      width: 34px;
+      height: 34px;
+      border-radius: 10px;
+      background: rgba(76, 201, 240, 0.18);
+      color: var(--accent-blue);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-family: 'Fredoka', sans-serif;
+      font-size: 1.05rem;
+      font-weight: 700;
+    }
+
+    .option-btn.correct {
+      background: var(--correct-bg);
+      border-color: var(--correct-border);
+      color: #ecfdf5;
+    }
+
+    .option-btn.correct .option-letter {
+      background: var(--correct-border);
+      color: #064e3b;
+    }
+
+    .option-btn.wrong {
+      background: var(--wrong-bg);
+      border-color: var(--wrong-border);
+      color: #fef2f2;
+    }
+
+    .option-btn.wrong .option-letter {
+      background: var(--wrong-border);
+      color: #ffffff;
+    }
+
+    .option-btn:disabled { cursor: default; }
+
+    .feedback-box {
+      margin-top: 18px;
+      padding: 14px 16px;
+      border-radius: 14px;
+      font-size: 0.96rem;
+      line-height: 1.45;
+      display: none;
+      animation: fadeIn 0.3s ease;
+    }
+
+    .feedback-box.correct {
+      background: rgba(16, 185, 129, 0.16);
+      border: 1px solid rgba(16, 185, 129, 0.45);
+      color: #a7f3d0;
+    }
+
+    .feedback-box.wrong {
+      background: rgba(239, 68, 68, 0.16);
+      border: 1px solid rgba(239, 68, 68, 0.45);
+      color: #fecaca;
+    }
+
+    .next-btn { margin-top: 16px; display: none; }
+
+    .score-circle {
+      width: 120px;
+      height: 120px;
+      border-radius: 50%;
+      margin: 0 auto 18px;
+      background: radial-gradient(circle, rgba(255, 230, 0, 0.2), rgba(76, 201, 240, 0.1));
+      border: 4px solid var(--sun-core);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 0 28px rgba(255, 230, 0, 0.25);
+    }
+
+    .score-number {
+      font-family: 'Fredoka', sans-serif;
+      font-size: 2.3rem;
+      color: var(--sun-core);
+      line-height: 1;
+    }
+
+    .score-label {
+      font-size: 0.82rem;
+      color: var(--text-muted);
+      margin-top: 4px;
+      font-weight: 700;
+    }
+
+    .result-message {
+      text-align: center;
+      font-size: 1.05rem;
+      color: #e2e8f0;
+      margin-bottom: 22px;
+      line-height: 1.5;
+    }
+
+    .hidden { display: none !important; }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    @media (max-width: 480px) {
+      .container { padding: 22px 16px; }
+      .title { font-size: 1.65rem; }
+      .question-text { font-size: 1.18rem; }
+      .option-btn { padding: 13px 12px; font-size: 0.95rem; }
+    }
+  </style>
+</head>
+<body>
+
+  <div class="stars"></div>
+
+  <div class="top-controls">
+    <button id="sound-toggle" class="icon-btn" onclick="toggleSound()">🔊 Sonido: ON</button>
+  </div>
+
+  <main class="container">
+    <!-- PANTALLA DE INICIO -->
+    <section id="start-screen">
+      <div class="eclipse-art" aria-hidden="true">
+        <div class="sun-disc"></div>
+        <div class="moon-disc"></div>
+      </div>
+      <h1 class="title">Trivia: El Eclipse Solar</h1>
+      <p class="subtitle">
+        Pon a prueba tus conocimientos sobre astronomía y descubre qué sucede cuando el Sol, la Luna y la Tierra se alinean.
+      </p>
+      <button class="btn-primary" onclick="startQuiz()">Comenzar Trivia 🚀</button>
+      <button class="btn-secondary" onclick="toggleQRPanel()">📱 Generar Código QR para compartir</button>
+
+      <!-- PANEL GENERADOR DE QR -->
+      <div id="qr-panel" class="qr-section">
+        <div class="qr-canvas-wrapper">
+          <canvas id="qr-canvas"></canvas>
+        </div>
+
+        <div class="qr-input-group">
+          <label for="qr-url-input">Enlace público de la trivia:</label>
+          <input type="text" id="qr-url-input" class="qr-input" oninput="updateQRCode()">
+        </div>
+
+        <div class="qr-actions">
+          <button onclick="downloadQR()">⬇️ Descargar QR (PNG)</button>
+          <button onclick="copyShareLink()">📋 Copiar enlace</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- PANTALLA DE PREGUNTAS -->
+    <section id="quiz-screen" class="hidden">
+      <div class="quiz-header">
+        <span id="question-counter">Pregunta 1 de 3</span>
+        <span id="score-counter">Puntos: 0</span>
+      </div>
+      <div class="progress-track">
+        <div id="progress-fill" class="progress-fill"></div>
+      </div>
+
+      <h2 id="question-text" class="question-text"></h2>
+      <div id="options-container" class="options-list"></div>
+
+      <div id="feedback-box" class="feedback-box"></div>
+      <button id="next-btn" class="btn-primary next-btn" onclick="nextQuestion()">Siguiente Pregunta ➡️</button>
+    </section>
+
+    <!-- PANTALLA DE RESULTADOS -->
+    <section id="result-screen" class="hidden">
+      <div class="score-circle">
+        <span id="final-score" class="score-number">0/3</span>
+        <span class="score-label">ACIERTOS</span>
+      </div>
+      <h2 id="result-title" class="title">¡Excelente trabajo!</h2>
+      <p id="result-message" class="result-message"></p>
+      <button class="btn-primary" onclick="startQuiz()">Volver a Intentar 🔄</button>
+      <button class="btn-secondary" onclick="backToMenu()">🏠 Volver al Inicio / Ver QR</button>
+    </section>
+  </main>
+
+  <script>
+    const GITHUB_PAGES_URL = "https://hakunator-rgb.github.io/trivia-eclipse/";
+
+    const quizData = [
+      {
+        question: "¿Qué ocurre durante un eclipse solar?",
+        options: [
+          { letter: "A", text: "La Luna se coloca entre el Sol y la Tierra.", correct: true },
+          { letter: "B", text: "La Tierra se coloca entre el Sol y la Luna.", correct: false },
+          { letter: "C", text: "El Sol desaparece por completo.", correct: false }
+        ],
+        explanation: "¡Correcto! En un eclipse solar, la Luna se interpone exactamente entre el Sol y la Tierra, proyectando su sombra sobre nuestro planeta."
+      },
+      {
+        question: "¿Qué objeto del espacio tapa parcialmente al Sol durante un eclipse solar?",
+        options: [
+          { letter: "A", text: "Marte", correct: false },
+          { letter: "B", text: "La Luna", correct: true },
+          { letter: "C", text: "Júpiter", correct: false }
+        ],
+        explanation: "¡Exacto! Aunque el Sol es muchísimo más grande, la Luna está mucho más cerca de la Tierra y por eso logra cubrirlo total o parcialmente."
+      },
+      {
+        question: "¿Desde dónde podemos observar un eclipse solar?",
+        options: [
+          { letter: "A", text: "Desde la Tierra, en las zonas donde pasa la sombra de la Luna.", correct: true },
+          { letter: "B", text: "Desde el interior del Sol.", correct: false },
+          { letter: "C", text: "Desde la Luna solamente.", correct: false }
+        ],
+        explanation: "¡Muy bien! Solo quienes se encuentran en la franja de la Tierra donde cae la sombra de la Luna pueden ver el eclipse solar."
+      }
+    ];
+
+    let currentQuestionIndex = 0;
+    let score = 0;
+    let soundEnabled = true;
+    let audioCtx = null;
+    let qrInstance = null;
+
+    function initAudio() {
+      if (!audioCtx) {
+        const AudioContext = window.AudioContext || window.webkitAudioContext;
+        if (AudioContext) audioCtx = new AudioContext();
+      }
+      if (audioCtx && audioCtx.state === 'suspended') {
+        audioCtx.resume();
+      }
+    }
+
+    function playTone(freq, type, duration, delay = 0) {
+      if (!soundEnabled) return;
+      initAudio();
+      if (!audioCtx) return;
+
+      const osc = audioCtx.createOscillator();
+      const gain = audioCtx.createGain();
+      osc.type = type;
+      osc.frequency.setValueAtTime(freq, audioCtx.currentTime + delay);
+
+      gain.gain.setValueAtTime(0.14, audioCtx.currentTime + delay);
+      gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + delay + duration);
+
+      osc.connect(gain);
+      gain.connect(audioCtx.destination);
+
+      osc.start(audioCtx.currentTime + delay);
+      osc.stop(audioCtx.currentTime + delay + duration);
+    }
+
+    function playCorrectSound() {
+      playTone(523.25, 'sine', 0.16, 0);
+      playTone(659.25, 'sine', 0.16, 0.1);
+      playTone(783.99, 'sine', 0.28, 0.2);
+    }
+
+    function playWrongSound() {
+      playTone(300, 'triangle', 0.2, 0);
+      playTone(220, 'triangle', 0.3, 0.15);
+    }
+
+    function playFanfareSound() {
+      playTone(523.25, 'sine', 0.15, 0);
+      playTone(659.25, 'sine', 0.15, 0.12);
+      playTone(783.99, 'sine', 0.15, 0.24);
+      playTone(1046.50, 'sine', 0.4, 0.36);
+    }
+
+    function toggleSound() {
+      soundEnabled = !soundEnabled;
+      const btn = document.getElementById('sound-toggle');
+      btn.textContent = soundEnabled ? '🔊 Sonido: ON' : '🔇 Sonido: OFF';
+      if (soundEnabled) playTone(600, 'sine', 0.1);
+    }
+
+    function initQR() {
+      const urlInput = document.getElementById('qr-url-input');
+      const current = window.location.href.split('?')[0];
+      urlInput.value = current.startsWith('http') ? current : GITHUB_PAGES_URL;
+
+      qrInstance = new QRious({
+        element: document.getElementById('qr-canvas'),
+        value: urlInput.value,
+        size: 220,
+        level: 'M',
+        background: '#ffffff',
+        foreground: '#070b19'
+      });
+    }
+
+    function updateQRCode() {
+      const val = document.getElementById('qr-url-input').value.trim();
+      if (qrInstance && val) {
+        qrInstance.value = val;
+      }
+    }
+
+    function toggleQRPanel() {
+      const panel = document.getElementById('qr-panel');
+      panel.classList.toggle('visible');
+      if (panel.classList.contains('visible') && !qrInstance) {
+        initQR();
+      }
+    }
+
+    function downloadQR() {
+      const canvas = document.getElementById('qr-canvas');
+      const link = document.createElement('a');
+      link.download = 'QR-Trivia-Eclipse-Solar.png';
+      link.href = canvas.toDataURL('image/png');
+      link.click();
+    }
+
+    function copyShareLink() {
+      const urlInput = document.getElementById('qr-url-input');
+      urlInput.select();
+      urlInput.setSelectionRange(0, 99999);
+      navigator.clipboard.writeText(urlInput.value).then(() => {
+        alert('¡Enlace copiado al portapapeles!');
+      }).catch(() => {
+        document.execCommand('copy');
+        alert('¡Enlace copiado!');
+      });
+    }
+
+    function startQuiz() {
+      initAudio();
+      currentQuestionIndex = 0;
+      score = 0;
+      document.getElementById('start-screen').classList.add('hidden');
+      document.getElementById('result-screen').classList.add('hidden');
+      document.getElementById('quiz-screen').classList.remove('hidden');
+      renderQuestion();
+    }
+
+    function backToMenu() {
+      document.getElementById('result-screen').classList.add('hidden');
+      document.getElementById('quiz-screen').classList.add('hidden');
+      document.getElementById('start-screen').classList.remove('hidden');
+    }
+
+    function renderQuestion() {
+      const current = quizData[currentQuestionIndex];
+      document.getElementById('question-counter').textContent = `Pregunta ${currentQuestionIndex + 1} de ${quizData.length}`;
+      document.getElementById('score-counter').textContent = `Puntos: ${score}`;
+
+      const progressPercent = (currentQuestionIndex / quizData.length) * 100;
+      document.getElementById('progress-fill').style.width = `${progressPercent}%`;
+
+      document.getElementById('question-text').textContent = current.question;
+
+      const optionsContainer = document.getElementById('options-container');
+      optionsContainer.innerHTML = '';
+
+      const feedbackBox = document.getElementById('feedback-box');
+      feedbackBox.style.display = 'none';
+      feedbackBox.className = 'feedback-box';
+
+      const nextBtn = document.getElementById('next-btn');
+      nextBtn.style.display = 'none';
+
+      current.options.forEach((opt) => {
+        const btn = document.createElement('button');
+        btn.className = 'option-btn';
+        btn.innerHTML = `
+          <span class="option-letter">${opt.letter}</span>
+          <span>${opt.text}</span>
+        `;
+        btn.onclick = () => selectAnswer(btn, opt.correct, current.explanation);
+        optionsContainer.appendChild(btn);
+      });
+    }
+
+    function selectAnswer(selectedBtn, isCorrect, explanation) {
+      const allButtons = document.querySelectorAll('.option-btn');
+      const current = quizData[currentQuestionIndex];
+
+      allButtons.forEach((btn, idx) => {
+        btn.disabled = true;
+        if (current.options[idx].correct) {
+          btn.classList.add('correct');
+        }
+      });
+
+      const feedbackBox = document.getElementById('feedback-box');
+
+      if (isCorrect) {
+        score++;
+        document.getElementById('score-counter').textContent = `Puntos: ${score}`;
+        feedbackBox.textContent = explanation;
+        feedbackBox.classList.add('correct');
+        playCorrectSound();
+      } else {
+        selectedBtn.classList.add('wrong');
+        feedbackBox.textContent = `¡Casi! La respuesta correcta estaba marcada en verde. ${explanation.replace('¡Correcto! ', '').replace('¡Exacto! ', '').replace('¡Muy bien! ', '')}`;
+        feedbackBox.classList.add('wrong');
+        playWrongSound();
+      }
+
+      feedbackBox.style.display = 'block';
+
+      const nextBtn = document.getElementById('next-btn');
+      nextBtn.textContent = currentQuestionIndex === quizData.length - 1 ? 'Ver Resultados 🏆' : 'Siguiente Pregunta ➡️';
+      nextBtn.style.display = 'block';
+    }
+
+    function nextQuestion() {
+      currentQuestionIndex++;
+      if (currentQuestionIndex < quizData.length) {
+        renderQuestion();
+      } else {
+        showResults();
+      }
+    }
+
+    function showResults() {
+      document.getElementById('progress-fill').style.width = '100%';
+      document.getElementById('quiz-screen').classList.add('hidden');
+      document.getElementById('result-screen').classList.remove('hidden');
+
+      document.getElementById('final-score').textContent = `${score}/${quizData.length}`;
+
+      const titleEl = document.getElementById('result-title');
+      const msgEl = document.getElementById('result-message');
+
+      if (score === quizData.length) {
+        titleEl.textContent = '¡Experto en Eclipses! 🌟';
+        msgEl.textContent = '¡Respondiste todas las preguntas correctamente! Ya sabes exactamente cómo se alinea la Luna entre el Sol y la Tierra.';
+        playFanfareSound();
+      } else if (score >= 2) {
+        titleEl.textContent = '¡Muy buen trabajo! 🚀';
+        msgEl.textContent = 'Tienes muy claros los conceptos principales sobre los eclipses solares. ¡Inténtalo una vez más para lograr el puntaje perfecto!';
+        playFanfareSound();
+      } else {
+        titleEl.textContent = '¡Buen intento! 🔭';
+        msgEl.textContent = 'Los eclipses solares son fenómenos fascinantes. ¡Vuelve a intentarlo para repasar lo que aprendiste!';
+      }
+    }
+
+    window.addEventListener('DOMContentLoaded', () => {
+      const params = new URLSearchParams(window.location.search);
+      if (params.get('modo') === 'trivia') {
+        startQuiz();
+      }
+    });
+  </script>
+</body>
+</html>
