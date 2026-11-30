@@ -3,15 +3,15 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Trivia: El Eclipse Solar</title>
+  <title>Trivia: El Eclipse Solar - Agustina Villarroel</title>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/qrious/4.0.2/qrious.min.js"></script>
   <style>
-    @import url('https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@500;700;800&display=swap');
+    @import url('https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Montserrat:wght@600;700;800&family=Nunito:wght@500;700;800&display=swap');
 
     :root {
       --bg-deep: #070b19;
       --bg-nebula: #131b3a;
-      --card-bg: rgba(19, 27, 58, 0.9);
+      --card-bg: rgba(19, 27, 58, 0.92);
       --card-border: rgba(130, 160, 255, 0.28);
       --sun-glow: #ffaa00;
       --sun-core: #ffe600;
@@ -101,16 +101,37 @@
       background: var(--card-bg);
       border: 1px solid var(--card-border);
       border-radius: 26px;
-      padding: 28px 24px;
+      padding: 24px 24px 28px;
       box-shadow: 0 24px 50px rgba(0, 0, 0, 0.65), 0 0 30px rgba(76, 201, 240, 0.12);
       backdrop-filter: blur(12px);
       margin-top: 24px;
     }
 
+    /* INSIGNIA COLEGIO MAYOR PEÑALOLÉN */
+    .school-header {
+      background: rgba(255, 255, 255, 0.96);
+      border-radius: 16px;
+      padding: 10px 18px;
+      margin: 0 auto 20px;
+      width: fit-content;
+      max-width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 6px 18px rgba(0, 0, 0, 0.35);
+      border: 2px solid rgba(76, 201, 240, 0.4);
+    }
+
+    .school-logo-svg {
+      height: 58px;
+      width: auto;
+      display: block;
+    }
+
     .eclipse-art {
-      width: 84px;
-      height: 84px;
-      margin: 0 auto 14px;
+      width: 78px;
+      height: 78px;
+      margin: 0 auto 12px;
       position: relative;
       display: flex;
       align-items: center;
@@ -118,8 +139,8 @@
     }
 
     .sun-disc {
-      width: 66px;
-      height: 66px;
+      width: 62px;
+      height: 62px;
       border-radius: 50%;
       background: radial-gradient(circle, var(--sun-core) 30%, var(--sun-glow) 100%);
       box-shadow: 0 0 28px var(--sun-glow), 0 0 55px rgba(255, 170, 0, 0.55);
@@ -128,12 +149,12 @@
 
     .moon-disc {
       position: absolute;
-      width: 62px;
-      height: 62px;
+      width: 58px;
+      height: 58px;
       border-radius: 50%;
       background: #090d20;
       box-shadow: inset -4px -4px 10px rgba(255, 255, 255, 0.08);
-      transform: translate(11px, -3px);
+      transform: translate(10px, -3px);
       transition: transform 0.6s cubic-bezier(0.34, 1.56, 0.64, 1);
     }
 
@@ -153,17 +174,38 @@
     }
 
     .title {
-      font-size: 1.95rem;
+      font-size: 1.9rem;
       background: linear-gradient(90deg, #ffe600, #ffaa00, #4cc9f0);
       -webkit-background-clip: text;
       -webkit-text-fill-color: transparent;
-      margin-bottom: 8px;
+      margin-bottom: 10px;
+    }
+
+    .student-badge {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      background: rgba(76, 201, 240, 0.15);
+      border: 1px solid rgba(76, 201, 240, 0.35);
+      border-radius: 12px;
+      padding: 8px 16px;
+      width: fit-content;
+      margin: 0 auto 16px auto;
+      font-weight: 700;
+      font-size: 0.95rem;
+      color: var(--text-main);
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
+    }
+
+    .student-badge span strong {
+      color: var(--accent-blue);
     }
 
     .subtitle {
       text-align: center;
       color: var(--text-muted);
-      font-size: 1rem;
+      font-size: 0.98rem;
       line-height: 1.45;
       margin-bottom: 22px;
     }
@@ -459,8 +501,10 @@
     }
 
     @media (max-width: 480px) {
-      .container { padding: 22px 16px; }
+      .container { padding: 20px 16px 24px; }
+      .school-logo-svg { height: 48px; }
       .title { font-size: 1.65rem; }
+      .student-badge { font-size: 0.88rem; padding: 7px 12px; }
       .question-text { font-size: 1.18rem; }
       .option-btn { padding: 13px 12px; font-size: 0.95rem; }
     }
@@ -475,6 +519,62 @@
   </div>
 
   <main class="container">
+    <!-- ESCUDO Y LOGO COLEGIO MAYOR PEÑALOLÉN -->
+    <div class="school-header">
+      <svg class="school-logo-svg" viewBox="0 0 430 140" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Colegio Mayor Peñalolén">
+        <defs>
+          <clipPath id="shield-clip">
+            <path d="M 16,24 L 112,24 L 112,78 C 112,110 64,132 64,132 C 64,132 16,110 16,78 Z" />
+          </clipPath>
+        </defs>
+
+        <!-- Cuarteles del escudo -->
+        <g clip-path="url(#shield-clip)">
+          <rect x="16" y="24" width="48" height="52" fill="#358ec7" />
+          <rect x="64" y="24" width="48" height="52" fill="#003d6b" />
+          <rect x="16" y="76" width="48" height="58" fill="#003d6b" />
+          <rect x="64" y="76" width="48" height="58" fill="#358ec7" />
+        </g>
+
+        <!-- Óvalo superior dividido -->
+        <path d="M 64,6 A 24,18 0 0,0 64,42 Z" fill="#003d6b" />
+        <path d="M 64,6 A 24,18 0 0,1 64,42 Z" fill="#358ec7" />
+
+        <!-- Llave dorada central -->
+        <g fill="#ffd400" stroke="#ffd400" stroke-linecap="round" stroke-linejoin="round">
+          <!-- Ornamento superior (anillo de llave) -->
+          <path d="M 64,28 C 53,28 47,21 49,14 C 51,9 58,10 59,16 C 60,20 55,22 53,19" fill="none" stroke-width="3.2" />
+          <path d="M 64,28 C 75,28 81,21 79,14 C 77,9 70,10 69,16 C 68,20 73,22 75,19" fill="none" stroke-width="3.2" />
+          <circle cx="64" cy="11" r="2.5" />
+          <rect x="61.5" y="13" width="5" height="106" rx="1" stroke="none" />
+          <!-- Cruceta superior -->
+          <rect x="52" y="47" width="24" height="4.5" rx="1.5" stroke="none" />
+          <circle cx="51" cy="49.2" r="2.2" stroke="none" />
+          <circle cx="77" cy="49.2" r="2.2" stroke="none" />
+          <path d="M 61.5,60 Q 54,56 54,63" fill="none" stroke-width="2.5" />
+          <path d="M 66.5,60 Q 74,56 74,63" fill="none" stroke-width="2.5" />
+          <!-- Paletón inferior de la llave -->
+          <rect x="38" y="96" width="52" height="6" rx="1" stroke="none" />
+          <rect x="38" y="90" width="5" height="18" stroke="none" />
+          <rect x="46" y="92" width="4" height="14" stroke="none" />
+          <rect x="53" y="90" width="5" height="18" stroke="none" />
+          <rect x="70" y="90" width="5" height="18" stroke="none" />
+          <rect x="78" y="92" width="4" height="14" stroke="none" />
+          <rect x="85" y="90" width="5" height="18" stroke="none" />
+          <circle cx="64" cy="121" r="3" stroke="none" />
+        </g>
+
+        <!-- Tipografía institucional -->
+        <text x="132" y="59" font-family="'Montserrat', 'Arial', sans-serif" font-weight="700" font-size="45" fill="#003d6b" letter-spacing="2">COLEGIO</text>
+        <text x="132" y="106" font-family="'Montserrat', 'Arial', sans-serif" font-weight="700" font-size="47" fill="#003d6b" letter-spacing="2.5">MAYOR</text>
+
+        <!-- Líneas y Peñalolén -->
+        <line x1="134" y1="125" x2="210" y2="125" stroke="#003d6b" stroke-width="3" />
+        <text x="278" y="130" text-anchor="middle" font-family="'Montserrat', 'Arial', sans-serif" font-weight="700" font-size="15.5" fill="#003d6b" letter-spacing="1.5">PEÑALOLÉN</text>
+        <line x1="346" y1="125" x2="416" y2="125" stroke="#003d6b" stroke-width="3" />
+      </svg>
+    </div>
+
     <!-- PANTALLA DE INICIO -->
     <section id="start-screen">
       <div class="eclipse-art" aria-hidden="true">
@@ -482,6 +582,13 @@
         <div class="moon-disc"></div>
       </div>
       <h1 class="title">Trivia: El Eclipse Solar</h1>
+
+      <div class="student-badge">
+        <span>🚀</span>
+        <span>Estudiante: <strong>Agustina Villarroel</strong> | 3.º básico</span>
+        <span>📘</span>
+      </div>
+
       <p class="subtitle">
         Pon a prueba tus conocimientos sobre astronomía y descubre qué sucede cuando el Sol, la Luna y la Tierra se alinean.
       </p>
@@ -529,7 +636,7 @@
         <span id="final-score" class="score-number">0/3</span>
         <span class="score-label">ACIERTOS</span>
       </div>
-      <h2 id="result-title" class="title">¡Excelente trabajo!</h2>
+      <h2 id="result-title" class="title">¡Excelente trabajo, Agustina! 🌟</h2>
       <p id="result-message" class="result-message"></p>
       <button class="btn-primary" onclick="startQuiz()">Volver a Intentar 🔄</button>
       <button class="btn-secondary" onclick="backToMenu()">🏠 Volver al Inicio / Ver QR</button>
@@ -781,15 +888,15 @@
       const msgEl = document.getElementById('result-message');
 
       if (score === quizData.length) {
-        titleEl.textContent = '¡Experto en Eclipses! 🌟';
+        titleEl.textContent = '¡Experto en Eclipses, Agustina! 🌟';
         msgEl.textContent = '¡Respondiste todas las preguntas correctamente! Ya sabes exactamente cómo se alinea la Luna entre el Sol y la Tierra.';
         playFanfareSound();
       } else if (score >= 2) {
-        titleEl.textContent = '¡Muy buen trabajo! 🚀';
+        titleEl.textContent = '¡Muy buen trabajo, Agustina! 🚀';
         msgEl.textContent = 'Tienes muy claros los conceptos principales sobre los eclipses solares. ¡Inténtalo una vez más para lograr el puntaje perfecto!';
         playFanfareSound();
       } else {
-        titleEl.textContent = '¡Buen intento! 🔭';
+        titleEl.textContent = '¡Buen intento, Agustina! 🔭';
         msgEl.textContent = 'Los eclipses solares son fenómenos fascinantes. ¡Vuelve a intentarlo para repasar lo que aprendiste!';
       }
     }
